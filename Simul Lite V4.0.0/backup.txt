@@ -1,0 +1,563 @@
+// log personalizado
+let toggleLog = true;
+function log(obj = {}) {
+    if (!toggleLog) { return }
+
+    // verifica se todas as chaves necessarias existem
+    const chaves = ["tipo", "desc", "text", "cor"];
+
+    const faltando = chaves.filter(chave => !Object.hasOwn(obj, chave));
+
+    if (faltando.length > 0) {
+        console.error(`Faltam estas chaves no objeto da função Log:`, faltando);
+        return;
+    }
+    const hora = new Date().toLocaleTimeString("pt-BR");
+
+    if (obj.cor === "verde") {
+        console.log(
+            `%c ${obj.tipo} %c ` + obj.desc + " %c " + `(${hora}) ` + obj.text,
+            "background: #195e1d; color: white; font-weight: bold; padding: 2px 5px;",
+            `background: #388e3c; color: white; font-weight: bold; padding: 2px 5px;`,
+            "background: #00000042; color: #ffffff; padding: 2px 5px;"
+        );
+    }
+    if (obj.cor === "amarelo") {
+        console.log(
+            `%c ${obj.tipo} %c ` + obj.desc + " %c " + `(${hora}) ` + obj.text,
+            "background: #ffff00; color: black; font-weight: bold; padding: 2px 5px;",
+            `background: #ffff00b2; color: black; font-weight: bold; padding: 2px 5px;`,
+            "background: #00000042; color: #ffffff; padding: 2px 5px;"
+        );
+    }
+    if (obj.cor === "vermelho") {
+        console.log(
+            `%c ${obj.tipo} %c ` + obj.desc + " %c " + `(${hora}) ` + obj.text,
+            "background: #ff0000; color: white; font-weight: bold; padding: 2px 5px;",
+            `background: #ff00009a; color: white; font-weight: bold; padding: 2px 5px;`,
+            "background: #00000042; color: #ffffff; padding: 2px 5px;"
+        );
+    }
+
+
+}
+// =====|=====|=====|=====||VARIAVEIS||=====|=====|=====|=====
+const evento = {
+    SIG: new EventTarget(),
+}
+
+let peer = null
+let statusP2P = {
+    sig: {
+        conectando: false,
+        conectado: false,
+        reconectando: false,
+        conexaoCaiu: false,
+        desligado: false,
+    }
+}
+
+const erro_msg = {
+    sig: {
+        'invalid-id': 'Nome invalido.',
+        'unavailable-id': 'Seu nome está em uso ou indisponível.',
+        'network': 'Falha de rede ao conectar ao servidor de sinalização.',
+        'server-error': 'O servidor de sinalização retornou um erro.',
+        'socket-error': 'Ocorreu um erro no socket de sinalização.',
+        'socket-closed': 'A conexão com o socket de sinalização foi fechada.',
+        'invalid-key': 'A chave de acesso ao servidor de sinalização é inválida.',
+        'ssl-unavailable': 'Não foi possível estabelecer uma conexão segura com o servidor.',
+        'disconnected': 'Conexão com o SIG foi interrompida.'
+    },
+};
+// =====|=====|=====|=====||SCRIPT||=====|=====|=====|=====
+
+
+// _______________SIG_______________
+
+function validarNome(nome) {
+    const res = typeof nome === 'string' && /^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/.test(nome);
+    if(res){
+        log({ tipo: `BCS`, desc: `VALIDAÇÃO USERNAME`, text: `O nome "${nome}" está válido.`, cor: `verde` });
+        return { status: true, msg:null}
+    }else{
+        log({ tipo: `BCS`, desc: `VALIDAÇÃO USERNAME`, text: `O nome "${nome}" está inválido.`, cor: `vermelho` });
+        return { status: false, msg:"Apenas letras e espaços são aceitos"}
+    }
+}
+
+
+
+function gerarUserID(tamanho = 5) {
+    let resultado = '';
+
+    while (resultado.length < tamanho) {
+        const bytes = new Uint8Array(tamanho);
+        crypto.getRandomValues(bytes);          // números aleatórios seguros (0 a 255)
+
+        for (const b of bytes) {
+            if (b < 250) {                      // descarta 250 a 255 para todos os dígitos terem a mesma chance
+                resultado += b % 10;            // pega o último dígito (0 a 9)
+                if (resultado.length === tamanho) break;
+            }
+        }
+    }
+
+    return resultado;
+}
+
+function gerarPeerID(usuario) {
+    const user =  validarNome(usuario);
+    if(!user.status){
+        return { success: false, erro:"Usuario_Invalido", msg:user.msg, conteudo: null }
+    }
+
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const limite = 256 - (256 % chars.length);   // evita viés (explicação abaixo)
+    let resultado = '';
+
+    while (resultado.length < 20) {
+        const bytes = new Uint8Array(20);
+        crypto.getRandomValues(bytes);            // números aleatórios seguros
+
+        for (const b of bytes) {
+            if (b < limite) {
+                resultado += chars[b % chars.length];
+                if (resultado.length === 20) break;
+            }
+        }
+    }
+
+    const userID = gerarUserID(5);
+
+    const nome = usuario.trim().replace(/\s+/g, '_');
+    const id = nome+"-"+userID+"-"+resultado;
+    return id
+}
+
+console.log(gerarPeerID("Marcelo Alves s s s s  o   k"));
+
+
+
+
+// INICIA PEER
+function initP2P(nome) {
+
+    if (peer || statusP2P.sig.conectado) {
+        evento.SIG.dispatchEvent(
+            new CustomEvent('SIG', {
+                detail: {
+                    tipoEvento: "SIG_JA_CONECTADO",
+                    success: true,
+                    erro: null,
+                    msg: 'Já está conectado ao SIG.',
+                    conteudo: null
+                }
+            })
+        );
+        statusP2P.sig.conectando = false;
+        return { success: false, erro: "conexao_aberto", msg: null, conteudo: null }
+    }
+
+    const nomeValidado = validarNome(nome);
+    if (!nomeValidado) {
+        return { success: false, erro: "Nome invalido", msg: "Nome de usuario invalido, use apenas letras Aa-Zz.", conteudo: null }
+    }
+
+    const id = gerarPeerID(nome);
+
+    try {
+        statusP2P.sig.conectandgerarIDPeero = true;
+        statusP2P.sig.deligado = false;
+
+        peer = new Peer(id, {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    {
+                        urls: 'turn:163.176.83.192:3478',
+                        username: 'simul',
+                        credential: 'UkiPFRAh9yB0YBWxhZJBKEdz'
+                    }
+                ]
+            }
+        });
+    } catch (error) {
+        statusP2P.sig.conectando = false;
+        statusP2P.sig.desligado = true;
+        return { success: false, erro: error, msg: "Ocorreu um erro inesperado ao tentar conectar ao SIG", conteudo: null }
+    }
+
+    peer.on('open', (id) => {
+        statusP2P.sig.conectando = false;
+        statusP2P.sig.conectado = true;
+        statusP2P.sig.reconectando = false;
+        statusP2P.sig.conexaoCaiu = false;
+        statusP2P.sig.desligado = false;
+        evento.SIG.dispatchEvent(
+            new CustomEvent('SIG', {
+                detail: {
+                    tipoEvento: "SIG_CONECTADO",
+                    success: true,
+                    erro: null,
+                    msg: 'Conectado ao SIG',
+                    conteudo: id
+                }
+            })
+        );
+
+        console.log('Meu ID PeerJS:', id);
+    });
+
+    peer.on('disconnected', () => {
+
+        // emite evento de desconecxão sig
+        statusP2P.sig.conectado = false;
+        statusP2P.sig.conexaoCaiu = true;
+        evento.SIG.dispatchEvent(
+            new CustomEvent('SIG', {
+                detail: {
+                    tipoEvento: 'SIG_DESCONECTADO',
+                    success: false,
+                    erro: null,
+                    msg: erro_msg.sig["disconnected"] ?? "Erro indefinido na conexão perdida com SIG",
+                    conteudo: null
+                }
+            })
+        );
+
+        // reconectar SIG
+        if (!peer.destroyed && !statusP2P.sig.desligado) {
+            statusP2P.sig.reconectando = true;
+            peer.reconnect();
+            // emite evento avisando que esta recoenctando
+            evento.SIG.dispatchEvent(
+                new CustomEvent('SIG', {
+                    detail: {
+                        tipoEvento: 'SIG_RECONEXAO',
+                        success: false,
+                        erro: null,
+                        msg: 'Tentando reconectar ao SIG',
+                        conteudo: null
+                    }
+                })
+            );
+        }
+    });
+
+    peer.on('error', (erro) => {
+
+        if (Object.hasOwn(erro_msg.sig, erro.type)) {
+            evento.SIG.dispatchEvent(
+                new CustomEvent('SIG', {
+                    detail: {
+                        tipoEvento: 'SIG_ERRO',
+                        success: false,
+                        erro: erro.type,
+                        msg: erro_msg.sig[erro.type] ?? "Erro indefinido na conexão SIG",
+                        conteudo: erro
+                    }
+                })
+            );
+        }
+
+    });
+
+}
+
+// DECONECTAR SIG E FECHAR CONEXÕES
+function desconectarP2P() {
+    if (!peer) {
+        console.error("Não foi possível desconectar do SIG, peer não iniciado");
+        return
+    }
+
+    statusP2P.sig.conectando = false;
+    statusP2P.sig.conectado = false;
+    statusP2P.sig.conexaoCaiu = false;
+    statusP2P.sig.reconectando = false;
+    statusP2P.sig.desligado = true;
+
+    peer.destroy();
+
+    peer = null;
+
+    evento.SIG.dispatchEvent(
+        new CustomEvent('SIG', {
+            detail: {
+                tipoEvento: "SIG_DESLIGADO_ByUser",
+                success: true,
+                erro: null,
+                msg: "Desconectado.",
+                conteudo: null
+            }
+        })
+    );
+}
+
+
+
+
+
+
+
+export const p2p = {
+    initP2P,
+    desconectarP2P,
+    evento,
+}
+
+// peer.on('open', (id) => {
+//   console.log('Meu ID:', id);
+//   // alertaDom("P2P iniciado")
+//   // mostra esse ID pro usuário copiar e mandar pro outro
+//   // TMU_DEV({
+//   //   info: {
+//   //     status: "ONLINE",
+//   //     tipoConexao: "P2P",
+//   //     uptime: true,
+//   //     copiarID: id,
+//   //     usuarios: [
+//   //       { Pid: "0001", nome: "Princesa", mic: false, aud: false, live: false }
+//   //     ]
+//   //   }
+//   // });
+// });
+
+// peer.on('error', (err) => {
+//   console.error('Erro no Peer:', err);
+// });
+
+// // ---Lado A — quem envia a stream (captura de tela)
+
+// export async function iniciarChamada(idDoOutroPeer, stream) {
+//   const call = peer.call(idDoOutroPeer, stream);
+//   console.log("conectou")
+
+//   call.on('stream', (remoteStream) => {
+//     // se quiser receber stream de volta também (chamada bidirecional)
+//   });
+
+//   call.on('close', () => console.log('Chamada encerrada'));
+//   call.on('error', (err) => console.error(err));
+// }
+
+// // Depois de ter a stream:
+// // iniciarChamada('id-do-outro-navegador', stream);
+
+
+
+// // ----Lado B — quem recebe e assiste
+
+// peer.on('call', (call) => {
+//   console.log("chegou ligação");
+//   alertaDom("Chegou ligação indigena")
+//   // responde a chamada; pode passar undefined/null se não vai mandar stream própria
+//   call.answer();
+//   let streamAtual = null;
+
+//   call.on('stream', (remoteStream) => {
+//     console.log("chegou stream");
+//     alertaDom("Chegou stream indigena")
+
+//     if (streamAtual === remoteStream.id) return; // mesmo stream, ignora
+//     streamAtual = remoteStream.id;
+//     console.log('stream id:', remoteStream.id, 'tracks:', remoteStream.getTracks().map(t => t.kind));
+//     TMU_DEV({
+//       info: {
+//         usuarios: [
+//           { Pid: "0002", nome: "Marcelo", mic: false, aud: false, live: true }
+//         ]
+//       }
+//     });
+//     const player = document.getElementById('player');
+//     const imgPadraoPlayer = document.getElementById('imgPadraoPlayer');
+//     imgPadraoPlayer.style.display = 'none'
+//     player.style.display = 'block'
+//     let streamPendente = remoteStream;
+
+//     const btnAssistir = document.getElementById('btnAssistir');
+//     btnAssistir.addEventListener('click', () => {
+//       player.srcObject = streamPendente;
+//       player.muted = false;
+//       player.play();
+//       btnAssistir.style.display = 'none';
+//       console.log("Play ativado")
+//     });
+
+//   });
+// });
+
+
+
+// ---------- 
+
+// peer.on('connection', (conn) => {
+//     console.log('Conexão recebida de:', conn.peer);
+
+//     conn.on('open', () => {
+//         console.log('Canal de dados aberto');
+//     });
+
+//     conn.on('data', (dados) => {
+//         console.log('Recebi:', dados);
+//     });
+
+//     conn.on('close', () => {
+//         console.log('Conexão de dados encerrada');
+//     });
+
+//     conn.on('error', (erro) => {
+//         console.error('Erro na conexão:', erro);
+//     });
+// });
+
+
+// peer.on('call', (call) => {
+//     console.log('Chamada recebida de:', call.peer);
+
+//     // É necessário responder à chamada.
+//     call.answer();
+
+//     call.on('stream', (stream) => {
+//         console.log('Stream remoto recebido:', stream);
+//         // Exemplo: video.srcObject = stream;
+//     });
+
+//     call.on('close', () => {
+//         console.log('Chamada encerrada');
+//     });
+
+//     call.on('error', (erro) => {
+//         console.error('Erro na chamada:', erro);
+//     });
+// });
+
+
+
+// peer.on('open', (id) => {
+//   console.log('Meu ID:', id);
+//   // alertaDom("P2P iniciado")
+//   // mostra esse ID pro usuário copiar e mandar pro outro
+//   // TMU_DEV({
+//   //   info: {
+//   //     status: "ONLINE",
+//   //     tipoConexao: "P2P",
+//   //     uptime: true,
+//   //     copiarID: id,
+//   //     usuarios: [
+//   //       { Pid: "0001", nome: "Princesa", mic: false, aud: false, live: false }
+//   //     ]
+//   //   }
+//   // });
+// });
+
+// peer.on('error', (err) => {
+//   console.error('Erro no Peer:', err);
+// });
+
+// // ---Lado A — quem envia a stream (captura de tela)
+
+// export async function iniciarChamada(idDoOutroPeer, stream) {
+//   const call = peer.call(idDoOutroPeer, stream);
+//   console.log("conectou")
+
+//   call.on('stream', (remoteStream) => {
+//     // se quiser receber stream de volta também (chamada bidirecional)
+//   });
+
+//   call.on('close', () => console.log('Chamada encerrada'));
+//   call.on('error', (err) => console.error(err));
+// }
+
+// // Depois de ter a stream:
+// // iniciarChamada('id-do-outro-navegador', stream);
+
+
+
+// // ----Lado B — quem recebe e assiste
+
+// peer.on('call', (call) => {
+//   console.log("chegou ligação");
+//   alertaDom("Chegou ligação indigena")
+//   // responde a chamada; pode passar undefined/null se não vai mandar stream própria
+//   call.answer();
+//   let streamAtual = null;
+
+//   call.on('stream', (remoteStream) => {
+//     console.log("chegou stream");
+//     alertaDom("Chegou stream indigena")
+
+//     if (streamAtual === remoteStream.id) return; // mesmo stream, ignora
+//     streamAtual = remoteStream.id;
+//     console.log('stream id:', remoteStream.id, 'tracks:', remoteStream.getTracks().map(t => t.kind));
+//     TMU_DEV({
+//       info: {
+//         usuarios: [
+//           { Pid: "0002", nome: "Marcelo", mic: false, aud: false, live: true }
+//         ]
+//       }
+//     });
+//     const player = document.getElementById('player');
+//     const imgPadraoPlayer = document.getElementById('imgPadraoPlayer');
+//     imgPadraoPlayer.style.display = 'none'
+//     player.style.display = 'block'
+//     let streamPendente = remoteStream;
+
+//     const btnAssistir = document.getElementById('btnAssistir');
+//     btnAssistir.addEventListener('click', () => {
+//       player.srcObject = streamPendente;
+//       player.muted = false;
+//       player.play();
+//       btnAssistir.style.display = 'none';
+//       console.log("Play ativado")
+//     });
+
+//   });
+// });
+
+
+
+// ---------- 
+
+// peer.on('connection', (conn) => {
+//     console.log('Conexão recebida de:', conn.peer);
+
+//     conn.on('open', () => {
+//         console.log('Canal de dados aberto');
+//     });
+
+//     conn.on('data', (dados) => {
+//         console.log('Recebi:', dados);
+//     });
+
+//     conn.on('close', () => {
+//         console.log('Conexão de dados encerrada');
+//     });
+
+//     conn.on('error', (erro) => {
+//         console.error('Erro na conexão:', erro);
+//     });
+// });
+
+
+// peer.on('call', (call) => {
+//     console.log('Chamada recebida de:', call.peer);
+
+//     // É necessário responder à chamada.
+//     call.answer();
+
+//     call.on('stream', (stream) => {
+//         console.log('Stream remoto recebido:', stream);
+//         // Exemplo: video.srcObject = stream;
+//     });
+
+//     call.on('close', () => {
+//         console.log('Chamada encerrada');
+//     });
+
+//     call.on('error', (erro) => {
+//         console.error('Erro na chamada:', erro);
+//     });
+// });
+

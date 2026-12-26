@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simul</title>
+    <link rel="shortcut icon" href="/assets/imagem/favicon1.png" type="image/x-icon">
+    <link rel="stylesheet" href="/page/style.css">
+    <!-- Section tmu dev -->
+    <script type="module" src="/page/dom_tmuDev.js" defer></script>
+    <link rel="stylesheet" href="/page/TMU_dev.css">
+    <!-- controla dom -->
+    <script src="/page/dom.js" type="module" defer></script>
+    <!-- core -->
+    <script src="/page/app.js" type="module" defer></script>
+
+    <!-- p2p -->
+    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <!-- <script type="module" src="/page/peer.js" defer></script> -->
+
+
+</head>
+
+<body>
+    <section class="Stransmissao" id="Stransmissao">
+
+        <div class="CrecberLigacao">
+            <div class="boxLigacao">
+                <div class="CnomeLigacao">
+                    <p class="textNomeLigacao">Princesa gostosa do seios lindos</p>
+                </div>
+                <div class="CboxIconLigacao">
+                    <div class="boxIconLigacao" style="background-color: green;">
+                        <svg class="svgIconLigacao" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"  fill="#e3e3e3"><path d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13 22.5l26 140q2 16-1 27t-11 19l-97 98q20 37 47.5 71.5T387-386q31 31 65 57.5t72 48.5l94-94q9-9 23.5-13.5T670-390l138 28q14 4 23 14.5t9 23.5v162q0 18-12 30t-30 12ZM241-600l66-66-17-94h-89q5 41 14 81t26 79Zm358 358q39 17 79.5 27t81.5 13v-88l-94-19-67 67ZM241-600Zm358 358Z"/></svg>
+                    </div>
+                <div class="boxIconLigacao" style="background-color: red;">
+                    <svg id="" class="svgIconLigacao" xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 -960 960 960">
+                        <path fill="#ffffff"
+                            d="m136-304-92-90q-12-12-12-28t12-28q88-95 203-142.5T480-640q118 0 232.5 47.5T916-450q12 12 12 28t-12 28l-92 90q-11 11-25.5 12t-26.5-8l-116-88q-8-6-12-14t-4-18v-114q-38-12-78-19t-82-7q-42 0-82 7t-78 19v114q0 10-4 18t-12 14l-116 88q-12 9-26.5 8T136-304Zm104-198q-29 15-56 34.5T128-424l40 40 72-56v-62Zm480 2v60l72 56 40-38q-29-26-56-45t-56-33Zm-480-2Zm480 2Z" />
+                    </svg>
+                </div>
+                </div>
+                
+            </div>
+            
+        </div>
+        <div class="Cnotificacao"></div>
+
+        <!-- display 1, player -->
+        <div class="Cplayer" id="Cplayer">
+            <!-- onde o player deve aparecer -->
+            <div id="playerMount" style="width:100%; height:100%; overflow: hidden;"></div>
+        </div>
+        <!-- display 2, multiuso -->
+        <div class="CmultiUso" id="CmultiUso">
+            <div class="multiuso">
+
+                <div class="Cbar">
+                    <div class="CiconBackBar">
+                        <svg class="svgIconBackBar" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"
+                            fill="#e3e3e3">
+                            <path d="M640-80 240-480l400-400 71 71-329 329 329 329-71 71Z" />
+                        </svg>
+                    </div>
+                    <p class="textNomeTMU">Parametros (DEV)</p>
+                    <div class="CboxVazio"></div>
+                </div>
+                <!-- painel dev (tmu_dev.css) -->
+                <div class="Cdev">
+                    <div class="CcontroleDev">
+                        <div class="ControleDevbox1">
+                            <select id="selectStatusOnline" class="selectDev1">
+                                <option selected value="offline">Offline</option>
+                                <option value="online">Online</option>
+                            </select>
+                            <select id="selectID" class="selectDev1">
+                                <option value="0">Digitar ID</option>
+                                <option value="Marcelo">Marcelo</option>
+                                <option value="Princesa">Princesa</option>
+                            </select>
+                            <div class="CnomeDev">
+                                <input id="inputAddID" class="inputTextDev1" type="text" placeholder="ID"
+                                    style="flex: 1; border-radius: 5px 0px 0px 5px;">
+                                <div
+                                    style="height: 100%; ; background-color: rgb(255, 255, 255); border-radius: 0px 5px 5px 0px; display: flex; justify-content: center; align-items: center;">
+                                    <button id="btnDeleteUser" class="btnDeleteDev"
+                                        style="height: 100%; border-radius: 0px 5px 5px 0px; font-weight: bold;">X</button>
+                                </div>
+                            </div>
+                            <div class="CnomeDev">
+                                <input id="nomeUsuario" class="inputTextDev1" type="text" placeholder="Digite seu nome"
+                                    style="flex: 1; border-radius: 5px 0px 0px 5px;">
+                                <div
+                                    style="height: 100%; aspect-ratio: 1/1; background-color: white; border-radius: 0px 5px 5px 0px; display: flex; justify-content: center; align-items: center;">
+                                    <svg id="btnCopiarNome" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"
+                                        width="75%" fill="#000000" style="background-color: #ffffff; cursor:pointer; ">
+                                        <path
+                                            d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z" />
+                                    </svg>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <!-- container de btn -->
+                    <div class="CinfoBtnDev">
+                        <button id="btnConectar" class="btnDev">Conectar</button>
+                        <button id="btnCancelar" class="btnDev displayNoneDev"
+                            style="background-color: red; color: white;">Cancelar</button>
+                    </div>
+                    <!-- loading -->
+                    <div id="CalertDev" class="CalertDev">
+                        <div id="loading" class="Cloading displayNoneDev"></div>
+                        <p id="textAlert" class="alertDev "></p>
+                    </div>
+                    <!-- container de infos -->
+                    <div class="CinfoDev">
+                        <div class="listaInfoDev">
+                            <p class="textDev">Status: <span id="textStatusDev" style="color: red;">Offline</span></p>
+                            <p class="textDev">Estado da conexão: <span id="textEstadoConexaoDev">N/A</span></p>
+                            <p class="textDev">Conexão: <span id="textConexaoDev">N/A</span></p>
+                            <p class="textDev">Protocolo: <span id="textProtocoloDev">N/A</span></p>
+                            <p class="textDev">Connection uptime: <span id="textConnectionUptimeDev">00:00:00</span></p>
+                            <p class="textDev">Tempo até conectar: <span id="textTempoConectarDev">N/A</span></p>
+                            <p class="textDev">Reconexões: <span id="textReconexoesDev">N/A</span></p>
+                            <p class="textDev">Última desconexão: <span id="textMotivoDesconexaoDev">N/A</span></p>
+                            <p class="textDev">Ping (RTT): <span id="textPingRTTDev">N/A</span></p>
+                            <p class="textDev">Jitter: <span id="textJitterDev">N/A</span></p>
+                            <p class="textDev">Packet Loss: <span id="textPacketLossDev">N/A</span></p>
+                            <p class="textDev">Atraso (jitter buffer): <span id="textAtrasoBufferDev">N/A</span></p>
+                            <p class="textDev">Freezes: <span id="textFreezesDev">N/A</span></p>
+                            <p class="textDev">Frames descartados: <span id="textFramesDescartadosDev">N/A</span></p>
+                            <p class="textDev">Codec: <span id="textCodecDev">N/A</span></p>
+                            <p class="textDev">Bitrate recebido: <span id="textBitrateRecebidoDev">N/A</span></p>
+                            <p class="textDev">Bitrate enviado: <span id="textBitrateEnviadoDev">N/A</span></p>
+                            <p class="textDev">Bytes enviados: <span id="textBytesEnviadosDev">N/A</span></p>
+                            <p class="textDev">Bytes recebidos: <span id="textBytesRecebidosDev">N/A</span></p>
+                        </div>
+                    </div>
+                    <!-- container de usuarios -->
+                    <div id="CusuariosDEV" class="CusuariosDEV">
+                        <div class="divisa"></div>
+                        <p style="text-align: center;">USUÁRIOS CONECTADOS</p>
+                        <p id="textAvisoSU" class="textAvisoUserConectado">Sem usuario conectado</p>
+                        <!-- usuario será inserido aqui dentro via js-->
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+
+    user-select: none;
+    /*impede do texto ser selecionado no mobile (android) */
+    -webkit-user-select: none;
+    /* impede do texto ser selecionado no mobile (Safari/iPhone) */
+}
+
+:root {
+    --textFont-notificacao: 2.6vmin
+        /*17px*/
+    ;
+    --textFont-notificacao-mobile: 3vmin
+        /*17px*/
+    ;
+    --cor-text-player: rgb(255, 255, 255);
+    --sombra-text-player: 0px 0px 5px rgba(0, 0, 0, 0);
+    --font-family-terminal: Consolas, "Cascadia Code", "JetBrains Mono", monospace;
+    --fontCligacao: 3vmin; /*2.6vmin*/
+    --fontCligacaoMobile: 5vmin; /*2.6vmin*/
+}
+
+.Stransmissao {
+    width: 100%;
+    height: 100dvh;
+    background-color: orange;
+    display: flex;
+
+}
+
+/* ============NOTIFICAÇÃO NA TELA============ */
+
+.Cnotificacao {
+    width: 100%;
+    height: auto;
+    position: fixed;
+    z-index: 4000;
+    top: 10px;
+    /* background-color: red; */
+
+    padding-left: 10%;
+    padding-right: 10%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.Notificacao {
+    font-size: var(--textFont-notificacao);
+    background: #141414;
+    border: solid 1px #0f0;
+    box-shadow: 0 0px 2px 1px rgba(255, 255, 255, 0.719);
+
+    padding: 0.5em 0.7em;
+    border-radius: 0.6em;
+
+    cursor: pointer;
+
+}
+
+.textNotificacao {
+    /* max-width: 90vw; */
+    text-align: center;
+    word-break: break-word;
+    color: #0f0;
+}
+
+/* ============RECEBER LIGAÇÃO (APARECE NA TELA)============ */
+
+.CrecberLigacao {
+    width: 100%;
+    /* height: 40px; */
+    position: fixed;
+    z-index: 5000;
+    top: 10px;
+    /* background-color: rgb(255, 0, 0); */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+}
+
+/* container */
+.boxLigacao {
+    font-size: var(--fontCligacao);
+    width: 70%;
+    max-width: 300px;
+    height: 4em;
+    max-height: 40px; /*40px*/
+
+    background: #1b1b1b;
+    /* border: solid 1px white; */
+    box-shadow: 0 0px 2px 1px rgba(255, 255, 255, 0.719);
+    border-radius: 0.3em;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+
+    overflow: hidden;
+    padding-right: 0.2em;
+}
+
+.CnomeLigacao {
+    flex: 1;
+    min-width: 0;
+    /* background-color: orange; */
+    color: white;
+    padding-left: 0.2em;
+    
+}
+
+.textNomeLigacao {
+    min-width: 0;
+    font-size: 1.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.CboxIconLigacao{
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    /* background-color: orange; */
+}
+.boxIconLigacao {
+    height: 80%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.svgIconLigacao{
+    width: 70%;
+    cursor: pointer;
+}
+
+/* ============PLAYER============ */
+.Cplayer {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(0, 0, 0);
+
+}
+
+/* ==========TELA MULTIUSO========== */
+.CmultiUso {
+    width: 20%;
+    max-width: 40%;
+    min-width: 10%;
+    height: 100dvh;
+    display: block;
+    /*block*/
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+
+}
+
+.multiuso {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(255, 0, 0);
+    /* border-radius: 30px; */
+    display: flex;
+    flex-direction: column;
+}
+
+/* _________Bar__________ */
+.Cbar {
+    width: 100%;
+    height: 40px;
+    background-color: #00ac00;
+    display: flex;
+    /* justify-content:center; */
+    align-items: center;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.CiconBackBar {
+    height: 100%;
+    aspect-ratio: 1/1;
+    /* background-color: orange; */
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.CboxVazio {
+    height: 100%;
+    aspect-ratio: 1/1;
+    /* background-color: orange; */
+    flex-shrink: 0;
+}
+
+.textNomeTMU {
+    text-align: center;
+    color: white;
+    flex: 1;
+    font-family: var(--font-family-terminal);
+
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.svgIconBackBar {
+    max-width: 60%;
+    cursor: pointer;
+}
+
+
+/* APENAS COM O DISPOSITIVO EM MODO RETRATO (dispositivo movel) */
+@media (max-width:700px) and (orientation: portrait) {
+    .Stransmissao {
+        flex-direction: column;
+    }
+
+    .Cplayer {
+        width: 100%;
+        aspect-ratio: 16/9;
+        flex: none;
+        background-color: black;
+    }
+
+
+
+    .CmultiUso {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0%;
+        background-color: rgb(142, 202, 255);
+    }
+
+    .Notificacao {
+        font-size: var(--textFont-notificacao-mobile);
+    }
+
+.boxLigacao {
+    font-size: var(--fontCligacaoMobile);
+}
+
+
+}
+
+/* APENAS COM O DISPOSITIVO EM MODO PAISAGEM (pc) */
+@media (max-width:800px) and (orientation: landscape) {
+    .CmultiUso {
+        width: 35%;
+    }
+
+}
