@@ -1,0 +1,296 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+
+    user-select: none;
+    /*impede do texto ser selecionado no mobile (android) */
+    -webkit-user-select: none;
+    /* impede do texto ser selecionado no mobile (Safari/iPhone) */
+}
+
+:root {
+    --textFont-notificacao: 2.3vmin
+        /*17px*/
+    ;
+    --textFont-notificacao-mobile: 3vmin
+        /*17px*/
+    ;
+    --cor-text-player: rgb(255, 255, 255);
+    --sombra-text-player: 0px 0px 5px rgba(0, 0, 0, 0);
+    --font-family-terminal: Consolas, "Cascadia Code", "JetBrains Mono", monospace;
+    --fontCligacao: 2.5vmin; /*3vmin*/
+    --fontCligacaoMobile: 5vmin; /*5vmin*/
+}
+
+.Stransmissao {
+    width: 100%;
+    height: 100dvh;
+    background-color: orange;
+    display: flex;
+
+}
+
+.Cbox1Acao{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* background-color: red; */
+    position: fixed;
+    z-index: 4000;
+    top: 10px;
+
+    pointer-events: none;
+}
+/* ============NOTIFICAÇÃO NA TELA============ */
+
+.Cnotificacao {
+    width: 100%;
+    height: auto;
+    /* position: fixed;
+    z-index: 4000;
+    top: 10px; */
+    /* background-color: red; */
+
+    padding-left: 10%;
+    padding-right: 10%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    pointer-events: none;
+}
+
+.Notificacao {
+    font-size: var(--textFont-notificacao);
+    /* max-height: 35px; */
+    background: #141414;
+    /* border: solid 1px #0f0;
+    box-shadow: 0 0px 2px 1px rgba(255, 255, 255, 0.719); */
+
+    /* padding: 0.5em 0.7em; */
+    padding: 0.5em;
+    border-radius: 0.6em;
+
+    pointer-events: auto;
+    cursor: pointer;
+
+}
+
+.textNotificacao {
+    /* max-width: 90vw; */
+    text-align: center;
+    word-break: break-word;
+    color: #0f0;
+    color: white;
+}
+
+/* ============RECEBER LIGAÇÃO (APARECE NA TELA)============ */
+
+.CrecberLigacao {
+    width: 100%;
+    /* height: 40px; */
+    /* position: fixed;
+    z-index: 5000; */
+    top: 10px;
+    /* background-color: rgb(255, 0, 0); */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    pointer-events: none;
+
+}
+
+/* container */
+.boxLigacao {
+    font-size: var(--fontCligacao);
+    /* width: 70%; */
+    max-width: 300px;
+    height: 4em;
+    max-height: 40px; /*40px*/
+
+    background: #1b1b1b;
+    /* border: solid 1px white; */
+    box-shadow: 0 0px 2px 1px rgba(255, 255, 255, 0.719);
+    border-radius: 0.3em;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+
+    overflow: hidden;
+    padding-right: 0.3em;
+
+    pointer-events: auto;
+}
+
+.CnomeLigacao {
+    flex: 1;
+    min-width: 0;
+    /* background-color: orange; */
+    color: white;
+    padding-left: 0.2em;
+    padding-right: 0.9em;
+    
+}
+
+.textNomeLigacao {
+    min-width: 0;
+    font-size: 1.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.CboxIconLigacao{
+    height: 90%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    /* background-color: orange; */
+}
+.boxIconLigacao {
+    height: 80%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.svgIconLigacao:active {
+    scale: 0.90;
+}
+
+.svgIconLigacao{
+    width: 70%;
+    cursor: pointer;
+}
+
+/* ============PLAYER============ */
+.Cplayer {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(0, 0, 0);
+
+}
+
+/* ==========TELA MULTIUSO========== */
+.CmultiUso {
+    width: 20%;
+    max-width: 40%;
+    min-width: 10%;
+    height: 100dvh;
+    display: block;
+    /*block*/
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+
+}
+
+.multiuso {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(255, 0, 0);
+    /* border-radius: 30px; */
+    display: flex;
+    flex-direction: column;
+}
+
+/* _________Bar__________ */
+.Cbar {
+    width: 100%;
+    height: 40px;
+    background-color: #00ac00;
+    display: flex;
+    /* justify-content:center; */
+    align-items: center;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.CiconBackBar {
+    height: 100%;
+    aspect-ratio: 1/1;
+    /* background-color: orange; */
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.CboxVazio {
+    height: 100%;
+    aspect-ratio: 1/1;
+    /* background-color: orange; */
+    flex-shrink: 0;
+}
+
+.textNomeTMU {
+    text-align: center;
+    color: white;
+    flex: 1;
+    font-family: var(--font-family-terminal);
+
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.svgIconBackBar {
+    max-width: 60%;
+    cursor: pointer;
+}
+
+
+/* APENAS COM O DISPOSITIVO EM MODO RETRATO (dispositivo movel) */
+@media (max-width:700px) and (orientation: portrait) {
+    .Stransmissao {
+        flex-direction: column;
+    }
+
+    .Cplayer {
+        width: 100%;
+        aspect-ratio: 16/9;
+        flex: none;
+        background-color: black;
+    }
+
+
+
+    .CmultiUso {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0%;
+        background-color: rgb(142, 202, 255);
+    }
+
+    .Notificacao {
+        font-size: var(--textFont-notificacao-mobile);
+    }
+
+.boxLigacao {
+    font-size: var(--fontCligacaoMobile);
+}
+
+
+}
+
+/* APENAS COM O DISPOSITIVO EM MODO PAISAGEM (pc) */
+@media (max-width:800px) and (orientation: landscape) {
+    .CmultiUso {
+        width: 35%;
+    }
+
+}
