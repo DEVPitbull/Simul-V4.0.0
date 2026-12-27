@@ -42,6 +42,14 @@ const btnToggleFullScreen = document.getElementById('btnToggleFullScreen');
 const CbtnToggleTMU = document.getElementById('CbtnToggleTMU');
 const btnToggleTMU = document.getElementById('btnToggleTMU');
 // ==============================CONFIG SCRIPT==============================
+
+
+const telaMultiuso = document.getElementById('CmultiUso');
+btnToggleTMU.addEventListener('click', () => {
+  telaMultiuso.classList.toggle('displayNone');
+});
+
+
 const cor = {
     branco: "#ffffff",
     amarelo: "#ffff00",
